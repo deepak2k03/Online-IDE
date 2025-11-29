@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Polished Code Editor</title>
+
+  <!-- Fonts & icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- CodeMirror (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.9/lib/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.9/theme/dracula.min.css">
+
+  <style>
+    :root{
+      --bg:#0f1720; --card:#0b1116; --panel:#0d1317; --muted:#9aa5a7; --accent:#22c55e; --border:rgba(255,255,255,0.03); --text:#e6eef0;
+      --editor-bg:#071018; --editor-gutter:#071016;
+    }
+    body.light {
+      --bg:#f4f6f8; --card:#ffffff; --panel:#ffffff; --muted:#6b7280; --accent:#16a34a; --border:rgba(0,0,0,0.08); --text:#0f172a;
+      --editor-bg:#ffffff; --editor-gutter:#e6e7eb;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui, -apple-system, "Segoe UI", Roboto, Arial; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased}
+
+    .topbar{height:68px;display:flex;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border);gap:14px}
+    .logo{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--panel);font-family:"Fira Code";font-weight:700;color:var(--accent)}
+    .app-title{font-weight:700}
+    .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+    .container-app{max-width:1400px;margin:18px auto;padding:0 20px}
+    .layout{display:grid;grid-template-columns:1fr 380px;gap:18px;margin-top:18px}
+    @media(max-width:1000px){.layout{grid-template-columns:1fr}}
+
+    .editor-card,.side-card{background:var(--card);border-radius:12px;border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,0.25);overflow:hidden}
+    .editor-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
+    .editor-body{display:flex;padding:12px;gap:16px;min-height:60vh}
+    .cm-panel{flex:1;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:var(--panel);border:1px solid rgba(255,255,255,0.02)}
+    .cm-toolbar{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;border-bottom:1px solid rgba(255,255,255,0.01)}
+    .cm-wrapper{flex:1;background:transparent}
+    .CodeMirror{height:100% !important;background:var(--editor-bg) !important;color:var(--text) !important;font-family:"Fira Code",monospace;font-size:14px}
+    .CodeMirror-gutters{background:var(--editor-gutter) !important;color:var(--muted) !important;border-right:1px solid var(--border) !important}
+
+    .side-card{padding:14px;min-height:60vh;display:flex;flex-direction:column;gap:12px}
+    .side-tabs{display:flex;gap:8px}
+    .side-tab{padding:8px 12px;border-radius:8px;color:var(--muted);background:transparent;border:1px solid transparent;cursor:pointer}
+    .side-tab.active{background:var(--panel);color:var(--text);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,0.25)}
+    .io textarea{width:100%;min-height:140px;resize:vertical;background:var(--editor-bg) !important;color:var(--text) !important;border:1px solid var(--border) !important;border-radius:8px;padding:10px;font-family:Inter,sans-serif}
+
+    .status-row{display:flex;justify-content:space-between;align-items:center;padding:10px 6px;border-top:1px dashed var(--border);color:var(--muted);font-size:13px}
+
+    .btn-pill{border-radius:999px;padding:6px 12px;font-weight:600}
+    .btn-run{background:var(--accent);color:#042017;border:none}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+
+    small.muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="logo">CE</div>
+      <div>
+        <div class="app-title">Online IDE</div>
+        <div style="font-size:12px;color:var(--muted)">Code Now</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <select id="languageSelect" class="form-select form-select-sm" style="min-width:140px">
+        <option value="Python" selected>Python</option>
+        <option value="Cpp">C++</option>
+        <option value="Java">Java</option>
+      </select>
+
+      <button id="saveBtn" class="btn btn-ghost btn-pill"><i class="bi bi-save"></i>&nbsp;Save</button>
+      <button id="downloadCodeBtn" class="btn btn-ghost btn-pill"><i class="bi bi-download"></i>&nbsp;Download Code</button>
+      <button id="themeToggle" class="btn btn-ghost btn-pill" title="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+      <button id="run" class="btn btn-run btn-pill"><i class="bi bi-play-fill"></i>&nbsp;Run</button>
+    </div>
+  </div>
+
+  <div class="container-app">
+    <div class="layout">
+
+      <div class="editor-card">
+        <div class="editor-top">
+          <div>
+            <div style="font-weight:700">main</div>
+            <div class="small-muted" style="font-size:13px">Single-file editor — edits saved locally</div>
+          </div>
+          <div id="statusLabel" class="small-muted">Ready</div>
+        </div>
+
+        <div class="editor-body">
+          <div class="cm-panel">
+            <div class="cm-toolbar">
+              <div id="toolbarLeft" class="small-muted">Python • dracula</div>
+              <div id="toolbarRight" class="small-muted">Ln <span id="ln">1</span>, Col <span id="col">1</span></div>
+            </div>
+
+            <div class="cm-wrapper" id="cmContainer">
+              <textarea id="editor">print("Hello — polished UI")</textarea>
+            </div>
+
+            <div class="status-row">
+              <div class="small-muted">Theme: <span id="themeLabel">dracula</span></div>
+              <div class="small-muted">Language: <span id="langLabel">Python</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="side-tabs">
+            <div class="side-tab active" data-tab="input">Input</div>
+            <div class="side-tab" data-tab="output">Output</div>
+            <div class="side-tab" data-tab="console">Console</div>
+          </div>
+          <div class="small-muted">Session</div>
+        </div>
+
+        <div class="io">
+          <div id="panel-input">
+            <label class="small-muted">stdin (optional)</label>
+            <textarea id="input"></textarea>
+          </div>
+
+          <div id="panel-output" style="display:none">
+            <label class="small-muted">Program output</label>
+            <textarea id="output" readonly></textarea>
+          </div>
+
+          <div id="panel-console" style="display:none">
+            <label class="small-muted">Console</label>
+            <div id="consoleLog" style="background:transparent;border-radius:8px;padding:10px;min-height:120px;color:var(--muted);font-family:monospace;overflow:auto">Console logs...</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="clearOutput" class="btn btn-ghost btn-sm">Clear</button>
+          <button id="downloadOutput" class="btn btn-ghost btn-sm">Download Output</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CodeMirror -->
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.9/lib/codemirror.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.9/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.9/mode/clike/clike.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.9/mode/python/python.min.js"></script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // elements
+    const cmContainer = document.getElementById('cmContainer');
+    const languageSelect = document.getElementById('languageSelect');
+    const statusLabel = document.getElementById('statusLabel');
+    const themeLabel = document.getElementById('themeLabel');
+    const langLabel = document.getElementById('langLabel');
+    const lnEl = document.getElementById('ln');
+    const colEl = document.getElementById('col');
+
+    // init CodeMirror once
+    const editor = CodeMirror.fromTextArea(document.getElementById('editor'), {
+      mode: 'text/x-python',
+      theme: 'dracula',
+      lineNumbers: true,
+      autoCloseBrackets: true,
+      tabSize: 4,
+      indentUnit: 4,
+      matchBrackets: true
+    });
+
+    function resizeEditor(){ editor.setSize(cmContainer.clientWidth, cmContainer.clientHeight); }
+    window.addEventListener('resize', resizeEditor);
+    setTimeout(()=>{ resizeEditor(); editor.refresh(); editor.focus(); }, 70);
+
+    // update cursor
+    editor.on('cursorActivity', ()=>{ const pos = editor.getCursor(); lnEl.textContent = pos.line + 1; colEl.textContent = pos.ch + 1; });
+
+    // side tabs
+    document.querySelectorAll('.side-tab').forEach(t => t.addEventListener('click', e => {
+      document.querySelectorAll('.side-tab').forEach(x=>x.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      const tab = e.currentTarget.dataset.tab;
+      document.getElementById('panel-input').style.display = tab === 'input' ? 'block' : 'none';
+      document.getElementById('panel-output').style.display = tab === 'output' ? 'block' : 'none';
+      document.getElementById('panel-console').style.display = tab === 'console' ? 'block' : 'none';
+    }));
+
+    // theme toggle (applies to full UI + CodeMirror theme)
+    let isDark = true;
+    document.getElementById('themeToggle').addEventListener('click', ()=>{
+      isDark = !isDark;
+      if (isDark) {
+        document.body.classList.remove('light');
+        editor.setOption('theme','dracula');
+        themeLabel.textContent = 'dracula';
+      } else {
+        document.body.classList.add('light');
+        editor.setOption('theme','default');
+        themeLabel.textContent = 'light';
+      }
+    });
+
+    // language select
+    function setLangUI(lang) {
+      langLabel.textContent = (lang === 'Cpp') ? 'C++' : lang;
+      document.getElementById('toolbarLeft').textContent = `${(lang === 'Cpp' ? 'C++' : lang)} • ${editor.getOption('theme')}`;
+    }
+    languageSelect.addEventListener('change', (e)=>{
+      const v = e.target.value;
+      if (v === 'Python') editor.setOption('mode','text/x-python');
+      else if (v === 'Cpp') editor.setOption('mode','text/x-c++src');
+      else if (v === 'Java') editor.setOption('mode','text/x-java');
+      setLangUI(v);
+    });
+    setLangUI(languageSelect.value);
+
+    // save to localStorage
+    document.getElementById('saveBtn').addEventListener('click', ()=>{
+      localStorage.setItem('code_editor_current', editor.getValue());
+      statusLabel.textContent = 'Saved';
+      setTimeout(()=> statusLabel.textContent = 'Ready', 1200);
+    });
+
+    // load saved
+    const saved = localStorage.getItem('code_editor_current');
+    if (saved) editor.setValue(saved);
+
+    // download code (current buffer)
+    document.getElementById('downloadCodeBtn').addEventListener('click', ()=>{
+      const code = editor.getValue();
+      const ext = languageSelect.value === 'Cpp' ? '.cpp' : languageSelect.value === 'Java' ? '.java' : '.py';
+      const filename = 'main' + ext;
+      const blob = new Blob([code], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      statusLabel.textContent = `Downloaded ${filename}`;
+      setTimeout(()=> statusLabel.textContent = 'Ready', 1400);
+    });
+
+    // run / compile
+    document.getElementById('run').addEventListener('click', async ()=>{
+      statusLabel.textContent = 'Running...';
+      document.getElementById('output').value = '';
+      document.getElementById('consoleLog').textContent = '';
+      const payload = { code: editor.getValue(), input: document.getElementById('input').value, lang: languageSelect.value };
+      try {
+        const res = await fetch('/compile', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('Server error ' + res.status);
+        const data = await res.json();
+        document.getElementById('output').value = data.output ?? JSON.stringify(data, null, 2);
+        document.getElementById('consoleLog').textContent = 'Executed successfully';
+        statusLabel.textContent = 'Done';
+      } catch (err) {
+        document.getElementById('output').value = 'Error: ' + err.message;
+        document.getElementById('consoleLog').textContent = err.message;
+        statusLabel.textContent = 'Error';
+      }
+      setTimeout(()=>{ if (statusLabel.textContent !== 'Error') statusLabel.textContent = 'Ready'; }, 1500);
+    });
+
+    // clear + download output
+    document.getElementById('clearOutput').addEventListener('click', ()=>{
+      document.getElementById('output').value = ''; document.getElementById('consoleLog').textContent = '';
+      statusLabel.textContent = 'Cleared'; setTimeout(()=> statusLabel.textContent = 'Ready', 900);
+    });
+    document.getElementById('downloadOutput').addEventListener('click', ()=>{
+      const data = document.getElementById('output').value;
+      const blob = new Blob([data], { type:'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'output.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      statusLabel.textContent = 'Downloaded output'; setTimeout(()=> statusLabel.textContent = 'Ready', 900);
+    });
+  </script>
+</body>
+</html>

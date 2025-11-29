@@ -1,0 +1,75 @@
+:root { 
+  --panel-bg: #212426; 
+  --accent: #16a34a; 
+}
+
+body { 
+  background: #f6f7f9; 
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.topbar { 
+  background: #16181a; 
+  color: #fff; 
+  height: 64px; 
+  display: flex; 
+  align-items: center; 
+  padding: 0 16px; 
+}
+
+.editor-card { 
+  height: calc(100vh - 84px); 
+  display: flex; 
+  flex-direction: column; 
+}
+
+.editor-card .card-body { 
+  padding: 10px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px; 
+}
+
+/* editor container */
+.cm-wrapper {
+  flex: 1 1 auto;
+  min-height: 500px;
+  background: var(--panel-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* CodeMirror fixes */
+.CodeMirror {
+  height: 100% !important;
+  background: var(--panel-bg) !important;
+  color: #e6eef0 !important;
+}
+.CodeMirror-gutters {
+  background: #2b2f31 !important;
+  color: #a3b0b3 !important;
+}
+
+/* FIX — correct way to hide textarea */
+#editor {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.side-panel {
+  background: var(--panel-bg);
+  color: #e6eef0;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.btn-run {
+  background: var(--accent);
+  border: none;
+  color: #fff;
+}

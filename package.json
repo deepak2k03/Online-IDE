@@ -1,0 +1,21 @@
+{
+  "name": "code-editor",
+  "version": "1.0.0",
+  "description": "Local code editor with compilex backend",
+  "main": "Api.js",
+  "scripts": {
+    "start": "node Api.js",
+    "dev": "nodemon Api.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.1",
+    "compilex": "^0.7.4",
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.20"
+  },
+  "author": "",
+  "license": "ISC"
+}
